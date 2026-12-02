@@ -30,7 +30,8 @@ RUN if [ -f uv.lock ]; then locked=--locked; else locked=; fi \
 # One base image in both stages: the venv's Python is the base image's.
 FROM ${PYTHON_IMAGE}
 # VCellFVProcess's simulation loads libsbml, which links libexpat.so.1, and pyvcell-fvsolver's bundled libc++, which
-# links libatomic.so.1. The slim base has neither (the workspace's Dockerfile gets them through build-essential).
+# links libatomic.so.1. The slim base has neither (the workspace's Dockerfile gets libatomic1 through build-essential,
+# libexpat1 through git and python3-dev).
 RUN apt-get update && apt-get install -y --no-install-recommends libexpat1 libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 ARG REVISION=unknown
