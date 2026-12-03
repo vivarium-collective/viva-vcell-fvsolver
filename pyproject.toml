@@ -10,12 +10,19 @@ readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.12"
 authors = [{name = "Eran Agmon"}]
+# Runtime dependencies are what the package imports to run its processes and visualizations, so the
+# compose-api image (docker/compose.Dockerfile, `uv sync --no-default-groups`) gets no dashboard
+# stack. The dashboard and reports are the `dashboard` extra.
 dependencies = [
     "process-bigraph>=0.0.30",
     "bigraph-schema>=0.0.60",
     "viva-superpowers",
     "numpy>=1.26",
     "pyvcell>=0.5",
+    # pyvcell.vcml.simulate imports zarr (pyvcell's `io` extra, whose zarr<3 pin conflicts with
+    # vivarium-workbench's zarr>=3.1.6). It came only through vivarium-workbench before; the
+    # workspace's tests run real simulations on zarr 3.
+    "zarr",
     "h5py",
     "orjson",
     "tensorstore",
@@ -29,6 +36,13 @@ dependencies = [
     "antimony",
     "python-libsbml",
     "pyyaml",
+]
+
+[project.optional-dependencies]
+# The workspace dashboard (`vivarium-workbench serve`, scripts/serve.sh) and reports. A plain
+# `uv sync` and the workspace image (Dockerfile) install it through the default `workbench` group
+# below.
+dashboard = [
     "bigraph-viz>=2.0.3",
     "jsonschema[format-nongpl]>=4.21",
     "jinja2>=3.1",
@@ -37,10 +51,10 @@ dependencies = [
     "plotly",
     "vivarium-workbench",
 ]
-
-[project.optional-dependencies]
 cli = ["typer", "rich"]
-dev = ["pytest>=8"]
+# CI installs `.[dev]` (workspace-ci.yml), whose lint, tests and render check need the dashboard
+# tooling too.
+dev = ["viva-vcell-fvsolver[dashboard]", "pytest>=8"]
 demo = [
     "bigraph-viz>=0.0.40",
     "matplotlib>=3.8",
@@ -48,6 +62,17 @@ demo = [
 test = [
     "pytest>=8",
 ]
+
+# The image's `uv sync` installs default groups, not extras, so this group carries the dashboard
+# extra into a plain `uv sync` and the workspace image; groups are not package metadata, so
+# `pip install viva-vcell-fvsolver` stays lean.
+[dependency-groups]
+workbench = ["viva-vcell-fvsolver[dashboard]"]
+
+[tool.uv]
+# uv's own default is `dev`, a group this project does not have, so a plain `uv sync` installed no
+# group before; now it installs `workbench`.
+default-groups = ["workbench"]
 
 [tool.uv.sources]
 viva-superpowers = { git = "https://github.com/vivarium-collective/viva-superpowers.git", branch = "main" }
