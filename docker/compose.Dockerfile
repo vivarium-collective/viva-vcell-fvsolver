@@ -29,10 +29,10 @@ RUN if [ -f uv.lock ]; then locked=--locked; else locked=; fi \
 
 # One base image in both stages: the venv's Python is the base image's.
 FROM ${PYTHON_IMAGE}
-# VCellFVProcess's simulation loads libsbml, which links libexpat.so.1, and pyvcell-fvsolver's bundled libc++, which
-# links libatomic.so.1. The slim base has neither (the workspace's Dockerfile gets libatomic1 through build-essential,
-# libexpat1 through git and python3-dev).
-RUN apt-get update && apt-get install -y --no-install-recommends libexpat1 libatomic1 \
+# VCellFVProcess's simulation loads pyvcell-fvsolver's bundled libc++, which links libatomic.so.1, and the slim base
+# has none (the workspace's Dockerfile gets libatomic1 through build-essential). It also loads libsbml, whose
+# libexpat1 is the template's line below.
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 ARG REVISION=unknown
 ARG SOURCE=
@@ -40,6 +40,9 @@ ARG SOURCE=
 # image's digest, is that commit.
 LABEL org.opencontainers.image.revision="${REVISION}" \
       org.opencontainers.image.source="${SOURCE}"
+# libexpat1: the SBML family of wheels (python-libsbml, -libsedml, -libnuml, -libcombine; cobra, amici and tellurium
+# import them) links libexpat.so.1 without bundling it, and the slim image has none.
+RUN apt-get update && apt-get install -y --no-install-recommends libexpat1 && rm -rf /var/lib/apt/lists/*
 COPY --from=build /opt/venv /opt/venv
 COPY docker/runner.py /opt/runner.py
 ENV PATH=/opt/venv/bin:$PATH \
