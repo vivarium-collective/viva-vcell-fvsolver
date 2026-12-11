@@ -1,1 +1,1 @@
-{"repo": "https://github.com/vivarium-collective/viva-vcell-fvsolver", "commit": "71abe2b7c4b306cf0564c7ff9725ea0fad08bc8f", "branch": "main", "workspace": "viva-vcell-fvsolver", "lockfile": "uv.lock@48911ff52f7b", "results": {"runs": []}, "simulator_id": null}
+{"repo": "https://github.com/vivarium-collective/viva-vcell-fvsolver", "commit": "bb285df02c9ad7ef61f21681be05f566f84157b5", "branch": "main", "workspace": "viva-vcell-fvsolver", "lockfile": "uv.lock@48911ff52f7b", "results": {"runs": []}, "simulator_id": null}
